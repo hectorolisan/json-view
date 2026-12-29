@@ -1,22 +1,15 @@
 import { create, summarize } from "./dom";
 import { isContainer } from "./json";
 import { childrenOf, flatten, type Node } from "./tree";
+import type { View } from "./view";
 
 /** Height of a row in px, the same as `h-6`. */
 const ROW = 24;
 const OVERSCAN = 10;
 const LONGEST = 1000;
 
-export interface TreeView {
-  /** Draws the visible rows of a tree. `open` is changed by the view. */
-  show(root: Node, open: Set<Node>): void;
-  select(node: Node): void;
-  selectRow(index: number): void;
-  mark(matches: Node[]): void;
-}
-
 /** Only the rows on screen are in the page, so that a huge document stays fast. */
-export function createTreeView(container: HTMLElement, onSelect: (node: Node) => void): TreeView {
+export function createTreeView(container: HTMLElement, onSelect: (node: Node) => void): View {
   // shortcut: browsers cap the height of an element, so rows past 1.3 million cannot be reached
   const sizer = create("div", "w-max min-w-full");
   const list = create("div", "");
@@ -41,6 +34,7 @@ export function createTreeView(container: HTMLElement, onSelect: (node: Node) =>
     row.ariaSetSize = String(node.parent ? childrenOf(node.parent).length : 1);
     row.ariaSelected = String(index === selected);
     if (marked.has(node)) row.classList.add("bg-match");
+    if (index === selected) row.dataset["selected"] = "";
     if (index === selected) row.classList.add("outline", "-outline-offset-1", "outline-muted-foreground");
 
     const arrow = create("span", "w-4 shrink-0 text-center text-[10px] text-muted-foreground");
@@ -90,12 +84,16 @@ export function createTreeView(container: HTMLElement, onSelect: (node: Node) =>
   // it also draws the rows when the view stops being hidden
   if ("ResizeObserver" in globalThis) new ResizeObserver(render).observe(container);
 
-  container.addEventListener("click", ({ target }) => {
+  const nodeAt = (target: EventTarget | null) => {
     const row = target instanceof Element ? target.closest<HTMLElement>("[data-index]") : null;
-    if (!row) return;
-    const index = Number(row.dataset["index"]);
-    goTo(index);
-    if (childrenOf(rows[index]!).length) toggle(rows[index]!);
+    return rows[Number(row?.dataset["index"] ?? -1)] ?? null;
+  };
+
+  container.addEventListener("click", ({ target }) => {
+    const node = nodeAt(target);
+    if (!node) return;
+    goTo(rows.indexOf(node));
+    if (childrenOf(node).length) toggle(node);
   });
 
   container.addEventListener("keydown", (event) => {
@@ -124,10 +122,8 @@ export function createTreeView(container: HTMLElement, onSelect: (node: Node) =>
   return {
     show(root, nodes) {
       open = nodes;
-      const current = rows[selected];
       rows = flatten(root, open);
-      selected = Math.max(0, current ? rows.indexOf(current) : 0);
-      render();
+      selected = 0;
     },
     select(node) {
       for (let parent = node.parent; parent; parent = parent.parent) open.add(parent);
@@ -138,10 +134,10 @@ export function createTreeView(container: HTMLElement, onSelect: (node: Node) =>
       scrollToSelected();
       render();
     },
-    selectRow: goTo,
     mark(matches) {
       marked = new Set(matches);
       render();
     },
+    nodeAt,
   };
 }
