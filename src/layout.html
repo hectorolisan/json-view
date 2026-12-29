@@ -10,13 +10,91 @@
     <circle cx="48" cy="62" r="5.5" fill="#38bdf8" />
   </svg>
   <h1 class="text-lg">JSON View</h1>
+  <div role="group" aria-label="Vista" class="flex rounded-lg border bg-card p-0.5">
+    <button id="tree-tab" type="button" class="tab">Árbol</button>
+    <button id="editor-tab" type="button" class="tab">Editor</button>
+  </div>
+  <div id="search" class="ml-auto flex items-center gap-1" hidden>
+    <label for="query" class="sr-only">Buscar</label>
+    <input id="query" type="search" class="w-56 field" placeholder="Buscar claves y valores" autocomplete="off" />
+    <output id="count" for="query" class="min-w-10 text-center font-mono text-[11px] text-muted-foreground"></output>
+    <button id="previous" type="button" class="action px-2" aria-label="Resultado anterior">↑</button>
+    <button id="next" type="button" class="action px-2" aria-label="Resultado siguiente">↓</button>
+  </div>
+  <select id="theme" aria-label="Tema" class="ml-auto field [#search:not([hidden])+&]:ml-0">
+    <option value="system">Sistema</option>
+    <option value="light">Claro</option>
+    <option value="dark">Oscuro</option>
+  </select>
 </header>
 
-<main class="flex min-h-0 flex-1 flex-col"></main>
+<main class="flex min-h-0 flex-1 flex-col">
+  <form id="navigation" class="flex flex-wrap items-center gap-2 border-b px-4 py-2" hidden>
+    <nav
+      id="crumbs"
+      aria-label="Nodo seleccionado"
+      class="flex min-w-40 flex-1 overflow-x-auto whitespace-nowrap"
+    ></nav>
+    <label for="path" class="sr-only">Ir a la ruta</label>
+    <input
+      id="path"
+      class="w-64 field font-mono"
+      placeholder="$.users[0].name"
+      title="Escribe una ruta y pulsa Enter"
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <button id="copy-path" type="button" class="action">Copiar ruta</button>
+    <button id="copy-value" type="button" class="action">Copiar valor</button>
+    <button id="expand" type="button" class="action">Expandir</button>
+    <button id="collapse" type="button" class="action">Contraer</button>
+  </form>
 
-<footer
-  class="flex flex-wrap items-center justify-center gap-1.5 border-t py-2 font-mono text-[10px] text-muted-foreground"
+  <div id="tree" class="min-h-0 flex-1" hidden>
+    <div
+      id="rows"
+      role="tree"
+      aria-label="JSON en árbol"
+      tabindex="0"
+      class="h-full scrollbar-thin overflow-auto px-3 py-2 font-mono text-[13px] outline-none"
+    ></div>
+  </div>
+
+  <div id="editor" class="flex min-h-0 flex-1 flex-col" hidden>
+    <div class="flex flex-wrap items-center gap-2 border-b px-4 py-2">
+      <button id="import" type="button" class="action">Importar</button>
+      <input id="file" type="file" accept=".json,application/json" aria-label="Archivo para importar" hidden />
+      <button id="format" type="button" class="action">Formatear</button>
+      <button id="minify" type="button" class="action">Minificar</button>
+      <button id="copy" type="button" class="action">Copiar</button>
+      <button id="download" type="button" class="action">Descargar</button>
+    </div>
+    <textarea
+      id="text"
+      aria-label="JSON"
+      placeholder='{ "hola": "mundo" }'
+      autocomplete="off"
+      spellcheck="false"
+      wrap="off"
+      class="min-h-0 flex-1 resize-none scrollbar-thin p-4 font-mono text-[13px] leading-6 outline-none"
+    ></textarea>
+  </div>
+</main>
+
+<div
+  id="menu"
+  popover
+  role="menu"
+  aria-label="Acciones del nodo"
+  class="inset-auto m-0 rounded-xl border bg-card p-1 text-xs text-foreground shadow-lg"
 >
+  <button id="menu-value" type="button" role="menuitem" class="menu-item">Copiar valor</button>
+  <button id="menu-path" type="button" role="menuitem" class="menu-item">Copiar ruta</button>
+  <button id="menu-download" type="button" role="menuitem" class="menu-item">Descargar JSON</button>
+</div>
+
+<footer class="flex flex-wrap items-center gap-1.5 border-t px-4 py-2 font-mono text-[10px] text-muted-foreground">
+  <p id="status" role="status" class="mr-auto min-w-0 truncate text-foreground"></p>
   <svg width="13" height="12" viewBox="0 0 13 12" aria-hidden="true" class="shrink-0">
     <clipPath id="heart-canarias">
       <path

@@ -1,8 +1,13 @@
-import "@fontsource-variable/bricolage-grotesque";
-import "@fontsource/geist-mono/latin-400.css";
-import "@fontsource/poppins/latin-400.css";
-import "@fontsource/poppins/latin-500.css";
+import "./fonts";
 import "./style.css";
-import layout from "./layout.html?raw";
+import { initViewer } from "./viewer";
 
-document.body.innerHTML = layout;
+declare global {
+  // only var declares a property of globalThis
+  var jsonViewText: string | undefined;
+}
+
+const file = location.pathname.split("/").pop() ?? "";
+document.documentElement.lang = "es";
+document.head.replaceChildren();
+initViewer({ text: globalThis.jsonViewText, name: file.replace(/\.\w+$/, "") });
