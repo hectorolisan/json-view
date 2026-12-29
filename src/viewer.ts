@@ -1,5 +1,6 @@
 import { createChartView } from "./chart-view";
 import { convert } from "./convert";
+import credits from "./credits.html?raw";
 import { copy, create, download, element } from "./dom";
 import { describeError, type Json, parseJson } from "./json";
 import layout from "./layout.html?raw";
@@ -25,7 +26,7 @@ const toText = (value: Json) => (typeof value === "string" ? value : format(valu
 const on = (id: string, action: () => unknown) => element(id, HTMLButtonElement).addEventListener("click", action);
 
 export function initViewer({ text = "", name = "", onChange }: Options) {
-  document.body.innerHTML = layout;
+  document.body.innerHTML = layout + credits;
   void initTheme();
 
   const status = element("status", HTMLElement);
@@ -218,6 +219,9 @@ export function initViewer({ text = "", name = "", onChange }: Options) {
   };
   element("rows", HTMLElement).addEventListener("contextmenu", openMenu);
   element("canvas", HTMLElement).addEventListener("contextmenu", openMenu);
+
+  // only the service worker can open it from a page
+  on("settings", () => chrome.runtime.sendMessage({ type: "options" }));
 
   on("zoom-in", () => chart.zoom(1.25));
   on("zoom-out", () => chart.zoom(0.8));

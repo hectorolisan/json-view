@@ -26,9 +26,17 @@ export default defineConfig(({ mode }) =>
           // inlined data: URLs would be blocked by the manifest CSP
           assetsInlineLimit: 0,
           rolldownOptions: {
-            input: { editor: "index.html", background: "src/background.ts" },
-            // the manifest needs a fixed name for the service worker
-            output: { entryFileNames: ({ name }) => (name === "background" ? "[name].js" : "assets/[name]-[hash].js") },
+            input: {
+              editor: "index.html",
+              options: "options.html",
+              background: "src/background.ts",
+              detect: "src/detect.ts",
+            },
+            // the browser loads these two by name
+            output: {
+              entryFileNames: ({ name }) =>
+                name === "background" || name === "detect" ? "[name].js" : "assets/[name]-[hash].js",
+            },
           },
         },
         plugins: [tailwindcss()],
