@@ -7,6 +7,8 @@ export default defineConfig(({ mode }) =>
         // injected scripts cannot use imports or load the extension's files: one script and one stylesheet, fonts inside
         build: {
           emptyOutDir: false,
+          // those of the bundled packages have to go with them
+          license: { fileName: "licenses.md" },
           copyPublicDir: false,
           assetsInlineLimit: Infinity,
           // otherwise the script adds a <style>, which the CSP of the page may block

@@ -1,4 +1,5 @@
 import { createChartView } from "./chart-view";
+import { convert } from "./convert";
 import { copy, create, download, element } from "./dom";
 import { describeError, type Json, parseJson } from "./json";
 import layout from "./layout.html?raw";
@@ -237,11 +238,15 @@ export function initViewer({ text = "", name = "", onChange }: Options) {
   file.addEventListener("change", async () => {
     const [chosen] = file.files ?? [];
     if (!chosen) return;
-    editor.value = await chosen.text();
-    fileName = chosen.name.replace(/\.\w+$/, "");
+    try {
+      editor.value = convert(await chosen.text(), chosen.name);
+      fileName = chosen.name.replace(/\.\w+$/, "");
+      setPanel("tree");
+    } catch (error) {
+      say(`${chosen.name}: ${error instanceof Error ? error.message : "no se pudo leer"}`);
+    }
     // the same file can be chosen again
     file.value = "";
-    setPanel("tree");
   });
 
   editor.value = text;
