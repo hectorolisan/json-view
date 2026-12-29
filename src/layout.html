@@ -12,6 +12,7 @@
   <h1 class="text-lg">JSON View</h1>
   <div role="group" aria-label="Vista" class="flex rounded-lg border bg-card p-0.5">
     <button id="tree-tab" type="button" class="tab">Árbol</button>
+    <button id="chart-tab" type="button" class="tab">Diagrama</button>
     <button id="editor-tab" type="button" class="tab">Editor</button>
   </div>
   <div id="search" class="ml-auto flex items-center gap-1" hidden>
@@ -58,6 +59,15 @@
       tabindex="0"
       class="h-full scrollbar-thin overflow-auto px-3 py-2 font-mono text-[13px] outline-none"
     ></div>
+  </div>
+
+  <div id="chart" class="relative min-h-0 flex-1" hidden>
+    <div id="canvas" class="h-full overflow-hidden"></div>
+    <div class="absolute right-4 bottom-4 flex gap-1">
+      <button id="zoom-out" type="button" class="action" aria-label="Alejar">−</button>
+      <button id="zoom-in" type="button" class="action" aria-label="Acercar">+</button>
+      <button id="fit" type="button" class="action">Ajustar</button>
+    </div>
   </div>
 
   <div id="editor" class="flex min-h-0 flex-1 flex-col" hidden>

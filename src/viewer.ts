@@ -1,3 +1,4 @@
+import { createChartView } from "./chart-view";
 import { copy, create, download, element } from "./dom";
 import { describeError, type Json, parseJson } from "./json";
 import layout from "./layout.html?raw";
@@ -5,8 +6,8 @@ import { initTheme } from "./theme";
 import { createRoot, expand, findNode, lineageOf, type Node, parsePath, pathOf, search } from "./tree";
 import { createTreeView } from "./tree-view";
 
-const VIEWS = ["tree", "editor"] as const;
-type View = (typeof VIEWS)[number];
+const PANELS = ["tree", "chart", "editor"] as const;
+type Panel = (typeof PANELS)[number];
 
 interface Options {
   text?: string | undefined;
@@ -46,6 +47,9 @@ export function initViewer({ text = "", name = "", onChange }: Options) {
   const say = (message: string) => (status.textContent = message);
 
   const tree = createTreeView(element("rows", HTMLElement), onSelect);
+  const chart = createChartView(element("canvas", HTMLElement), onSelect);
+  /** The one on screen: the other is updated when it is shown. */
+  let view = tree;
 
   function onSelect(node: Node) {
     selected = node;
@@ -63,7 +67,7 @@ export function initViewer({ text = "", name = "", onChange }: Options) {
 
   function select(node: Node) {
     onSelect(node);
-    tree.select(node);
+    view.select(node);
   }
 
   /** Reads the editor into the other views. Gives `false` if it is not JSON. */
@@ -77,28 +81,35 @@ export function initViewer({ text = "", name = "", onChange }: Options) {
     }
     shown = editor.value;
     tree.show(root, expand(root, 200));
-    select(root);
+    chart.show(root, expand(root, 30));
+    onSelect(root);
     find();
     say("JSON válido");
     onChange?.(shown);
     return true;
   }
 
-  function setView(view: View) {
-    if (view !== "editor" && !load()) view = "editor";
-    for (const id of VIEWS) {
-      element(id, HTMLElement).hidden = id !== view;
-      element(`${id}-tab`, HTMLButtonElement).ariaPressed = String(id === view);
+  function setPanel(panel: Panel) {
+    if (panel !== "editor" && !load()) panel = "editor";
+    for (const id of PANELS) {
+      element(id, HTMLElement).hidden = id !== panel;
+      element(`${id}-tab`, HTMLButtonElement).ariaPressed = String(id === panel);
     }
-    element("navigation", HTMLElement).hidden = view === "editor";
-    element("search", HTMLElement).hidden = view === "editor";
-    if (view === "editor") editor.focus();
+    element("navigation", HTMLElement).hidden = panel === "editor";
+    element("search", HTMLElement).hidden = panel === "editor";
+    if (panel === "editor") {
+      editor.focus();
+      return;
+    }
+    view = panel === "tree" ? tree : chart;
+    view.select(selected);
   }
 
   function find() {
     matches = search(root, query.value);
     match = -1;
     tree.mark(matches);
+    chart.mark(matches);
     count.textContent = query.value ? String(matches.length) : "";
   }
 
@@ -130,7 +141,7 @@ export function initViewer({ text = "", name = "", onChange }: Options) {
     }
   }
 
-  for (const view of VIEWS) on(`${view}-tab`, () => setView(view));
+  for (const panel of PANELS) on(`${panel}-tab`, () => setPanel(panel));
 
   let timer = 0;
   query.addEventListener("input", () => {
@@ -162,11 +173,12 @@ export function initViewer({ text = "", name = "", onChange }: Options) {
     say(node ? "" : "No hay nada en esa ruta");
   });
   on("expand", () => {
-    tree.show(root, expand(root, Infinity));
-    tree.select(selected);
+    // thousands of boxes are slow, and too small to read
+    view.show(root, expand(root, view === chart ? 500 : Infinity));
+    view.select(selected);
   });
   on("collapse", () => {
-    tree.show(root, new Set());
+    view.show(root, new Set());
     select(root);
   });
 
@@ -188,19 +200,27 @@ export function initViewer({ text = "", name = "", onChange }: Options) {
     const items = [...menu.querySelectorAll("button")];
     items.at((items.findIndex((item) => item === document.activeElement) + step) % items.length)?.focus();
   });
-  element("rows", HTMLElement).addEventListener("contextmenu", (event) => {
+  const openMenu = (event: MouseEvent) => {
     event.preventDefault();
-    const row = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-index]") : null;
-    if (row) tree.selectRow(Number(row.dataset["index"]));
-    const box = document.querySelector('[role="treeitem"][aria-selected="true"]')?.getBoundingClientRect();
+    const node = view.nodeAt(event.target);
+    if (node) select(node);
+    const id = view === tree ? "rows" : "canvas";
+    const box = element(id, HTMLElement).querySelector("[data-selected]")?.getBoundingClientRect();
     menu.showPopover();
-    // from the keyboard there is no pointer: next to the selected row
-    const x = row ? event.clientX : (box?.left ?? 0) + 24;
-    const y = row ? event.clientY : (box?.bottom ?? 0);
+    // from the keyboard there is no pointer: next to the selected node
+    const isPointer = node !== null && event.button === 2;
+    const x = isPointer ? event.clientX : (box?.left ?? 0) + 24;
+    const y = isPointer ? event.clientY : (box?.bottom ?? 0);
     menu.style.left = `${Math.min(x, innerWidth - menu.offsetWidth - 8)}px`;
     menu.style.top = `${Math.min(y, innerHeight - menu.offsetHeight - 8)}px`;
     menu.querySelector("button")?.focus();
-  });
+  };
+  element("rows", HTMLElement).addEventListener("contextmenu", openMenu);
+  element("canvas", HTMLElement).addEventListener("contextmenu", openMenu);
+
+  on("zoom-in", () => chart.zoom(1.25));
+  on("zoom-out", () => chart.zoom(0.8));
+  on("fit", () => chart.fit());
 
   let typing = 0;
   editor.addEventListener("input", () => {
@@ -221,10 +241,10 @@ export function initViewer({ text = "", name = "", onChange }: Options) {
     fileName = chosen.name.replace(/\.\w+$/, "");
     // the same file can be chosen again
     file.value = "";
-    setView("tree");
+    setPanel("tree");
   });
 
   editor.value = text;
   if (text) rewrite(format);
-  setView(text ? "tree" : "editor");
+  setPanel(text ? "tree" : "editor");
 }

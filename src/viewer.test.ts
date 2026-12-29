@@ -85,3 +85,16 @@ it("minifies and formats, and leaves invalid text alone", () => {
   expect(text.value).toBe("[1,");
   expect(get("status").textContent).toBe("El JSON está incompleto");
 });
+
+it("draws the chart with the node selected in the tree", () => {
+  initViewer({ text: TEXT });
+  press("ArrowDown");
+  get("chart-tab").click();
+  expect(get("chart").hidden).toBe(false);
+  expect(document.querySelector("#canvas [data-selected]")?.textContent).toContain("users");
+  const first = document.querySelector('#canvas [aria-label^="0 "]')!;
+  first.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  expect(document.querySelector("#canvas [data-selected]")?.getAttribute("aria-expanded")).toBe("false");
+  get("tree-tab").click();
+  expect(selected()).toContain("0:");
+});
