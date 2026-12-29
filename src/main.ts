@@ -1,8 +1,5 @@
-import "@fontsource-variable/bricolage-grotesque";
-import "@fontsource/geist-mono/latin-400.css";
-import "@fontsource/poppins/latin-400.css";
-import "@fontsource/poppins/latin-500.css";
+import "./fonts";
 import "./style.css";
-import layout from "./layout.html?raw";
+import { initViewer } from "./viewer";
 
-document.body.innerHTML = layout;
+initViewer({ onChange: (text) => Object.assign(globalThis, { json: JSON.parse(text) }) });

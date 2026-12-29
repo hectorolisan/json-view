@@ -12,6 +12,7 @@
   --primary-foreground: var(--color-white);
   --string: light-dark(var(--color-green-700), var(--color-green-400));
   --number: light-dark(var(--color-orange-700), var(--color-orange-400));
+  --match: light-dark(var(--color-yellow-200), var(--color-yellow-900));
   --literal: light-dark(var(--color-sky-700), var(--color-sky-400));
 
   &[data-theme="light"] {
@@ -33,6 +34,7 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-string: var(--string);
   --color-number: var(--number);
+  --color-match: var(--match);
   --color-literal: var(--literal);
   --font-sans: "Poppins", system-ui, sans-serif;
   --font-heading: "Bricolage Grotesque Variable", system-ui, sans-serif;
@@ -61,4 +63,36 @@
 /* unlayered: Chrome sets its own body font on extension pages, which beats any layer */
 body {
   @apply font-sans;
+}
+
+@utility field {
+  @apply rounded-md border bg-card px-2.5 py-1.5 text-xs text-foreground;
+}
+
+@utility action {
+  @apply rounded-md border bg-card px-3 py-1.5 text-xs font-medium transition-colors hover:bg-muted;
+}
+
+@utility tab {
+  @apply rounded-md px-3 py-1 text-xs font-medium transition-colors hover:bg-muted;
+
+  &[aria-pressed="true"] {
+    @apply bg-primary text-primary-foreground;
+  }
+}
+
+@utility crumb {
+  @apply shrink-0 rounded-sm px-1 font-mono text-xs text-muted-foreground hover:text-foreground;
+
+  &:not(:first-child)::before {
+    @apply pr-2 text-muted-foreground;
+    content: "›";
+  }
+  &[aria-current="true"] {
+    @apply font-medium text-foreground;
+  }
+}
+
+@utility menu-item {
+  @apply block w-full rounded-lg px-3 py-1.5 text-left hover:bg-muted focus-visible:bg-muted focus-visible:outline-none;
 }
