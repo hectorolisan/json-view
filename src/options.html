@@ -13,8 +13,8 @@
 </header>
 
 <main class="min-h-0 flex-1 overflow-y-auto">
-  <form id="form" class="mx-auto flex max-w-xl flex-col gap-4 p-4">
-    <label class="flex cursor-pointer items-start gap-3 rounded-xl border bg-card p-4 shadow-xs">
+  <form id="form" class="mx-auto flex max-w-xl flex-col gap-3 p-3">
+    <label class="flex cursor-pointer items-start gap-3 rounded-xl border bg-card p-3 shadow-xs">
       <input id="auto" type="checkbox" class="mt-1 accent-primary" />
       <span>
         <span class="font-medium">Formatear automáticamente</span>
@@ -25,7 +25,7 @@
       </span>
     </label>
 
-    <div class="flex flex-col gap-1.5 rounded-xl border bg-card p-4 shadow-xs">
+    <div class="flex flex-col gap-1.5 rounded-xl border bg-card p-3 shadow-xs">
       <label for="contentTypes" class="font-medium">Content-Type</label>
       <p id="types-help" class="text-xs text-muted-foreground">
         Uno por línea. Solo se formatean las respuestas de estos tipos. Se admite un * en cada línea.
@@ -33,13 +33,13 @@
       <textarea
         id="contentTypes"
         aria-describedby="types-help"
-        rows="4"
+        rows="3"
         spellcheck="false"
         class="field font-mono"
       ></textarea>
     </div>
 
-    <div class="flex flex-col gap-1.5 rounded-xl border bg-card p-4 shadow-xs">
+    <div class="flex flex-col gap-1.5 rounded-xl border bg-card p-3 shadow-xs">
       <label for="ignored" class="font-medium">Webs ignoradas</label>
       <p id="ignored-help" class="text-xs text-muted-foreground">
         Una por línea, con sus subdominios: ejemplo.com. También una parte: ejemplo.com/api.
@@ -47,7 +47,7 @@
       <textarea
         id="ignored"
         aria-describedby="ignored-help"
-        rows="4"
+        rows="3"
         spellcheck="false"
         class="field font-mono"
       ></textarea>

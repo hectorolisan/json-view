@@ -38,6 +38,13 @@ it("stays off if the user says no", async () => {
   expect(set).toHaveBeenCalledWith({ auto: false });
 });
 
+it("leaves the mode ready before asking, as the popup may close", async () => {
+  request.mockReturnValue(new Promise(() => {}));
+  get<HTMLInputElement>("auto").checked = true;
+  get("auto").dispatchEvent(new Event("change"));
+  expect(set).toHaveBeenCalledWith({ auto: true });
+});
+
 it("gives the permission back when it is turned off", async () => {
   await change("auto", (field) => (field.checked = false));
   expect(remove).toHaveBeenCalledWith({ origins: ORIGINS });

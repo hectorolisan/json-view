@@ -10,6 +10,8 @@ const getRegisteredContentScripts = vi.fn();
 const contains = vi.fn();
 const get = vi.fn();
 const openOptionsPage = vi.fn();
+const setPopup = vi.fn();
+const openPopup = vi.fn();
 let click: (tab: { id?: number; index: number }) => Promise<void>;
 let install: () => void;
 let message: (message: unknown, sender: unknown) => void;
@@ -18,8 +20,8 @@ beforeEach(async () => {
   vi.resetModules();
   vi.resetAllMocks();
   vi.stubGlobal("chrome", {
-    action: { onClicked: { addListener: (listener: typeof click) => (click = listener) } },
-    permissions: { contains, onRemoved: { addListener: vi.fn() } },
+    action: { setPopup, openPopup, onClicked: { addListener: (listener: typeof click) => (click = listener) } },
+    permissions: { contains, onAdded: { addListener: vi.fn() }, onRemoved: { addListener: vi.fn() } },
     runtime: {
       id: "self",
       openOptionsPage,
@@ -87,6 +89,19 @@ it("removes the script when the mode is off", async () => {
   get.mockResolvedValue(DEFAULTS);
   install();
   await vi.waitFor(() => expect(unregisterContentScripts).toHaveBeenCalledWith({ ids: ["auto"] }));
+});
+
+it("opens the settings in a popup that the icon does not keep", async () => {
+  openPopup.mockRejectedValueOnce(new Error("no active window"));
+  for (const times of [1, 2]) {
+    message({ type: "options" }, { id: "self", tab: { id: 7, windowId: 3 } });
+    await vi.waitFor(() => expect(setPopup).toHaveBeenCalledTimes(times * 2));
+    expect(setPopup).toHaveBeenLastCalledWith({ tabId: 7, popup: "" });
+  }
+  expect(setPopup).toHaveBeenCalledWith({ tabId: 7, popup: "options.html" });
+  expect(openPopup).toHaveBeenLastCalledWith({ windowId: 3 });
+  // only when the popup fails
+  expect(openOptionsPage).toHaveBeenCalledTimes(1);
 });
 
 it("formats a detected page, unless it comes from elsewhere or is ignored", async () => {

@@ -24,6 +24,19 @@ chrome.action.onClicked.addListener(async (tab) => {
   if (!shown) await chrome.tabs.create({ url: "index.html", index: tab.index + 1 });
 });
 
+/** Opens the settings in the popup of the icon. */
+async function openSettings({ id: tabId, windowId }: chrome.tabs.Tab) {
+  await chrome.action.setPopup({ tabId, popup: "options.html" });
+  try {
+    await chrome.action.openPopup({ windowId });
+  } catch {
+    await chrome.runtime.openOptionsPage();
+  } finally {
+    // with a popup, the click on the icon would not show the JSON
+    await chrome.action.setPopup({ tabId, popup: "" });
+  }
+}
+
 /** Adds or removes the script of the automatic mode, as the settings and the permission say. */
 async function syncAuto() {
   const { auto } = await loadSettings();
@@ -45,6 +58,7 @@ const sync = () => void (queue = queue.then(syncAuto).catch(console.error));
 
 // an update of the extension removes the registered scripts
 chrome.runtime.onInstalled.addListener(sync);
+chrome.permissions.onAdded.addListener(sync);
 chrome.permissions.onRemoved.addListener(sync);
 chrome.storage.local.onChanged.addListener((changes) => {
   if ("auto" in changes) sync();
@@ -52,8 +66,8 @@ chrome.storage.local.onChanged.addListener((changes) => {
 
 chrome.runtime.onMessage.addListener((message: { type?: unknown; contentType?: unknown }, sender) => {
   if (sender.id !== chrome.runtime.id) return;
-  if (message.type === "options") void chrome.runtime.openOptionsPage();
   const { tab, url, frameId } = sender;
+  if (message.type === "options" && tab) void openSettings(tab).catch(console.error);
   if (message.type !== "detected" || tab?.id === undefined || !url || frameId !== 0) return;
   const tabId = tab.id;
   void loadSettings().then((settings) => {

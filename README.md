@@ -2,7 +2,7 @@
 
 Minimal Chrome and Edge extension to format JSON and explore it as a tree or as a chart, with an editor that also imports YAML and XML.
 
-- **Manifest V3** — a service worker, the viewer and a settings page, nothing leaves the browser.
+- **Manifest V3** — a service worker, the viewer and a settings popup, nothing leaves the browser.
 - **Vite** + **TypeScript** — build, no framework. The chart is plain SVG.
 - **[yaml](https://github.com/eemeli/yaml)** — YAML parser, the only runtime dependency.
 - **Tailwind CSS 4** — design tokens, light/dark mode following the system or chosen by hand.
@@ -71,8 +71,8 @@ Off by default. **Ajustes → Formatear automáticamente** opens the viewer on e
 │   ├── layout.html         # Markup of the viewer
 │   ├── main.ts             # Entry of the editor page
 │   ├── options.html        # Markup of the settings
-│   ├── options.ts          # Settings page
-│   ├── options-main.ts     # Entry of the settings page
+│   ├── options.ts          # Settings popup
+│   ├── options-main.ts     # Entry of the settings popup
 │   ├── page.ts             # Entry of the viewer injected in a tab
 │   ├── read.ts             # Find the JSON of a page
 │   ├── settings.ts         # Settings and which responses to format
@@ -83,7 +83,7 @@ Off by default. **Ajustes → Formatear automáticamente** opens the viewer on e
 │   ├── view.ts             # What the tree and the chart share
 │   └── viewer.ts           # Joins the views, the search and the editor
 ├── index.html              # Editor page
-├── options.html            # Settings page
+├── options.html            # Settings popup
 ├── AGENTS.md
 ├── LICENSE
 ├── package.json

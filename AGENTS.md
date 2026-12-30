@@ -38,6 +38,9 @@ The same viewer (`viewer.ts`) runs in two places: in `index.html`, the editor, a
 - **Automatic mode**: `background.ts` registers `detect.js` only with the setting and the optional host permission.
   `detect.js` sends the content type and the service worker decides with `shouldFormat`. An update of the extension
   removes registered scripts, so `onInstalled` registers it again.
+- **Settings** open in the popup of the icon: `background.ts` sets it only while it opens, or the icon would stop showing the
+  JSON. They are never drawn in the page, which could read them. Popups are 600px high at most, and the permission prompt
+  can close them: `permissions.onAdded` finishes turning the automatic mode on.
 - **Text is the source of truth**: everything (page, file, editor) becomes text in the `<textarea>`, and `load()` parses
   it for the views. YAML and XML are converted to JSON text first.
 - **Numbers**: `parseJson` keeps the original text of the ones that would change, with `JSON.rawJSON`. They are objects:

@@ -15,7 +15,11 @@ export async function initOptions() {
   auto.checked = settings.auto && (await chrome.permissions.contains({ origins: ORIGINS }));
 
   auto.addEventListener("change", async () => {
-    if (auto.checked) auto.checked = await chrome.permissions.request({ origins: ORIGINS }).catch(() => false);
+    if (auto.checked) {
+      // the question of the browser can close the popup: the service worker turns the mode on when the answer is yes
+      void chrome.storage.local.set({ auto: true });
+      auto.checked = await chrome.permissions.request({ origins: ORIGINS }).catch(() => false);
+    }
     const isOn = auto.checked;
     await chrome.storage.local.set({ auto: isOn });
     if (!isOn) await chrome.permissions.remove({ origins: ORIGINS });
