@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "JSON View",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Formatea JSON y explóralo en árbol o en diagrama. Con editor, búsqueda, rutas e importación de YAML y XML, sin salir del navegador.",
   "homepage_url": "https://github.com/hectorolisan/json-view",
   "minimum_chrome_version": "140",
